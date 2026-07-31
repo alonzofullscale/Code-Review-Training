@@ -22,6 +22,11 @@ public class PaymentService
         var sender = _users.FirstOrDefault(u => u.Id == senderId);
         var receiver = _users.FirstOrDefault(u => u.Id == receiverId);
 
+
+        if(sender == null || receiver == null)
+        {
+            return "Sender or receiver not found.";
+        }
         if (!sender.IsActive)
         {
             return "Sender inactive.";
@@ -31,7 +36,12 @@ public class PaymentService
 
         sender.WalletBalance -= amount;
 
-        SaveAsync();
+        await SaveAsync();
+
+        if(sender.Email == null || sender.Email.Trim() == "")
+        {
+            return "Sender email is invalid.";
+        }
 
         await SendReceiptAsync(sender.Email);
 
@@ -46,6 +56,11 @@ public class PaymentService
     private async Task SendReceiptAsync(string email)
     {
         await Task.Delay(500);
+
+        if(email == null || email.Trim() == "")
+        {
+            throw new ArgumentException("Email cannot be null or empty.", nameof(email));
+        }   
         Console.WriteLine($"Receipt sent to {email}");
     }
 }
